@@ -3,7 +3,9 @@
 
 import asyncio                                   # async runtime; provides the event loop and asyncio.run() entry point
 from agents import Agent, Runner                 # Agent = the definition; Runner = the loop that executes it
+from dotenv import load_dotenv
 
+load_dotenv()
 agent = Agent(                                   # create the agent definition (not the loop itself)
     name="Assistant",                            # name is used for tracing/observability, not by the model's logic
     instructions="You are a helpful assistant. Be concise.",  # the system prompt that steers the model

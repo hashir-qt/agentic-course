@@ -7,6 +7,10 @@ import asyncio                                   # async runtime, so we can run 
 # PART A · MODEL SETTINGS — control how the model behaves
 # ----------------------------------------------------------------------------
 from agents import Agent, Runner, ModelSettings  # Runner runs the loop; ModelSettings holds generation parameters
+from dotenv import load_dotenv
+
+load_dotenv(override=True)
+
 
 classifier_agent = Agent(                        # an agent tuned for deterministic classification
     name="Classifier",                           # name for tracing
