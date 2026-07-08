@@ -83,25 +83,25 @@ async def chat(request: ChatRequest):
     )
 
 
-# ---- READ one conversation -------------------------------------------------
-@app.get("/history/{session_id}", tags=["Chat"])   # path parameter: FastAPI parses {session_id} for you
-async def get_history(session_id: str):
-    if session_id not in conversations:            # unknown session => proper 404, not a silent empty result
-        raise HTTPException(status_code=404, detail=f"No session '{session_id}'")
-    return {"session_id": session_id, "messages": conversations[session_id]}
+# # ---- READ one conversation -------------------------------------------------
+# @app.get("/history/{session_id}", tags=["Chat"])   # path parameter: FastAPI parses {session_id} for you
+# async def get_history(session_id: str):
+#     if session_id not in conversations:            # unknown session => proper 404, not a silent empty result
+#         raise HTTPException(status_code=404, detail=f"No session '{session_id}'")
+#     return {"session_id": session_id, "messages": conversations[session_id]}
 
 
-# ---- READ all active sessions ----------------------------------------------
-@app.get("/sessions", tags=["Chat"])
-async def list_sessions():
-    return {"sessions": list(conversations.keys())}  # just the IDs of every conversation currently in memory
+# # ---- READ all active sessions ----------------------------------------------
+# @app.get("/sessions", tags=["Chat"])
+# async def list_sessions():
+#     return {"sessions": list(conversations.keys())}  # just the IDs of every conversation currently in memory
 
 
-# ---- DELETE (reset) one conversation ---------------------------------------
-@app.delete("/clear/{session_id}", tags=["Chat"])
-async def clear_session(session_id: str):
-    removed = conversations.pop(session_id, None)  # remove and return it, or None if it wasn't there
-    return {"cleared": removed is not None, "session_id": session_id}  # True only if something was actually removed
+# # ---- DELETE (reset) one conversation ---------------------------------------
+# @app.delete("/clear/{session_id}", tags=["Chat"])
+# async def clear_session(session_id: str):
+#     removed = conversations.pop(session_id, None)  # remove and return it, or None if it wasn't there
+#     return {"cleared": removed is not None, "session_id": session_id}  # True only if something was actually removed
 
 
 # ============================================================================
