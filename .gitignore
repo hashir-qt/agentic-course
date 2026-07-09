@@ -9,3 +9,7 @@ wheels/
 # Virtual environments
 .venv
 .env
+
+# Session 4 local SQLite fallback DB
+session4.db
+*.db
