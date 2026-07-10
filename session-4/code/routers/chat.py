@@ -14,13 +14,16 @@ from agent import agent, get_managed_history            # the agent + sliding-wi
 router = APIRouter(tags=["Chat"])                        # every route here shows under "Chat" in /docs
 
 
+def get_conversation(db: Session, session_id: str) -> Conversation | None:
+    """Look up one conversation by its session_id (or None). Used by every endpoint."""
+    return db.exec(select(Conversation).where(Conversation.session_id == session_id)).first()
+
+
 # ---- /chat with Postgres (deck slide 10) -----------------------------------
 @router.post("/chat", response_model=ChatResponse)
 async def chat(req: ChatRequest, db: Session = Depends(get_session)):
     # 1. Find or create the conversation for this session_id
-    conv = db.exec(
-        select(Conversation).where(Conversation.session_id == req.session_id)
-    ).first()
+    conv = get_conversation(db, req.session_id)
     if not conv:                                   # first request for this session -> create it
         conv = Conversation(session_id=req.session_id)
         db.add(conv)
@@ -54,7 +57,7 @@ async def chat(req: ChatRequest, db: Session = Depends(get_session)):
 # ---- READ one conversation -------------------------------------------------
 @router.get("/history/{session_id}")
 async def get_history(session_id: str, db: Session = Depends(get_session)):
-    conv = db.exec(select(Conversation).where(Conversation.session_id == session_id)).first()
+    conv = get_conversation(db, session_id)
     if not conv:
         raise HTTPException(status_code=404, detail=f"No session '{session_id}'")
     msgs = db.exec(
@@ -76,7 +79,7 @@ async def list_sessions(db: Session = Depends(get_session)):
 # ---- DELETE a conversation (and its messages/summaries) --------------------
 @router.delete("/clear/{session_id}")
 async def clear_session(session_id: str, db: Session = Depends(get_session)):
-    conv = db.exec(select(Conversation).where(Conversation.session_id == session_id)).first()
+    conv = get_conversation(db, session_id)
     if not conv:
         return {"cleared": False, "session_id": session_id}
     for m in db.exec(select(Message).where(Message.conversation_id == conv.id)).all():
@@ -91,7 +94,7 @@ async def clear_session(session_id: str, db: Session = Depends(get_session)):
 # ---- STATS (mini-project, slide 14) ----------------------------------------
 @router.get("/stats/{session_id}")
 async def stats(session_id: str, db: Session = Depends(get_session)):
-    conv = db.exec(select(Conversation).where(Conversation.session_id == session_id)).first()
+    conv = get_conversation(db, session_id)
     if not conv:
         raise HTTPException(status_code=404, detail=f"No session '{session_id}'")
     msgs = db.exec(select(Message).where(Message.conversation_id == conv.id)).all()

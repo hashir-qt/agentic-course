@@ -11,25 +11,30 @@
 #   uvicorn main:app --reload
 # Docs at: http://localhost:8000/docs
 
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
-import models                      # noqa: F401 — import registers the tables on SQLModel.metadata
+import models                      # noqa: F401 — importing registers the tables on SQLModel.metadata
 from database import create_db_tables
 from routers import chat, health
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # ---- startup: runs once when the server boots ----
+    create_db_tables()             # create tables if they don't exist (models imported above register them)
+    yield
+    # ---- shutdown: nothing to clean up for now ----
+
+
 app = FastAPI(
+    lifespan=lifespan,             # wire the startup/shutdown handler into the app
     title="Agent Memory Service",
     openapi_tags=[
         {"name": "Chat", "description": "Talk to the agent. History is persisted and survives restarts."},
         {"name": "Health", "description": "Liveness check."},
     ],
 )
-
-
-@app.on_event("startup")           # runs once when the server boots
-def on_startup():
-    create_db_tables()             # create tables if they don't exist (models were imported above)
-
 
 app.include_router(chat.router)    # mount all /chat, /history, /sessions, /clear, /stats routes
 app.include_router(health.router)  # mount /health

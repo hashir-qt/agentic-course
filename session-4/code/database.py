@@ -13,16 +13,6 @@ from dotenv import load_dotenv                      # load .env
 load_dotenv(override=True)                          # .env wins over any stale shell variables
 
 DATABASE_URL = os.getenv("DATABASE_URL")            # the Supabase Postgres connection string
-if not DATABASE_URL:                                # fail loudly instead of silently falling back
-    raise RuntimeError(
-        "DATABASE_URL is not set. Add your Supabase connection string to .env:\n"
-        "  DATABASE_URL=postgresql://postgres:<password>@<host>:5432/postgres\n"
-        "(Supabase dashboard > Settings > Database > Connection string > URI)"
-    )
-
-# Supabase sometimes hands out a 'postgres://' URL; SQLAlchemy 2.0 requires 'postgresql://'.
-if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
 engine = create_engine(DATABASE_URL, echo=False, pool_pre_ping=True)  # connection pool; pool_pre_ping recycles dead conns
 

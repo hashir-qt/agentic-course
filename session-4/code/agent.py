@@ -23,10 +23,10 @@ async def get_managed_history(messages: list[Message]) -> tuple[list[dict], bool
     old = history[:-MAX_HISTORY]                    # the older messages to compress
     recent = history[-MAX_HISTORY:]                 # the recent messages to keep verbatim
 
-    summary_prompt = "Summarize in 3-5 bullet points:\n"  # ask the agent to compress the old messages
-    for msg in old:
-        summary_prompt += f"{msg['role']}: {msg['content']}\n"
-    summary = await Runner.run(agent, summary_prompt)     # one extra LLM call, saves tokens on every future call
+    # Turn the old messages into one text blob and ask the agent to summarize it.
+    old_text = "\n".join(f"{m['role']}: {m['content']}" for m in old)
+    summary = await Runner.run(agent, f"Summarize in 3-5 bullet points:\n{old_text}")
 
+    # Send "[Summary]: ..." in place of all the old messages, followed by the recent ones.
     managed = [{"role": "user", "content": f"[Summary]: {summary.final_output}"}] + recent
     return managed, True
