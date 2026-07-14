@@ -13,3 +13,6 @@ wheels/
 # Session 4 local SQLite fallback DB
 session4.db
 *.db
+
+# Incident agent runtime data
+incidents.json
